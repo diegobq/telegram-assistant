@@ -40,14 +40,14 @@ export class TranslationTask implements Task {
     try {
       const translation = await this.aiClient.complete(this.buildPrompt(originalText));
       console.log(`✅ Translated: ${translation}`);
-      return `🔁 *Traducción*:\n\n${translation}`;
+      return translation;
     } catch (error) {
       console.error("Translation error:", (error as Error).message);
 
       if ((error as Error).message.includes("429")) {
         return "⚠️ Servicio temporalmente sobrecargado. Intenta más tarde.";
       }
-      return `❌ *Error*:\n\nHubo un problema al procesar tu mensaje.\n\n🇪🇸 _In English:_ Error translating your text. Please try again or check that you sent valid text.`;
+      return `❌ *Error*:\n\nHubo un problema al procesar tu mensaje.`;
     }
   }
 
