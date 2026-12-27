@@ -26,6 +26,20 @@ export class AIClient {
       { headers: { Authorization: `Bearer ${this.apiKey}` } },
     );
 
-    return response.data.choices[0].message.content.trim();
+    const message = response.data?.choices?.[0]?.message;
+    const content = message?.content;
+
+    if (typeof content !== "string") {
+      throw new Error(
+        "Empty response from provider: message.content was null or missing.",
+      );
+    }
+
+    const trimmed = content.trim();
+    if (!trimmed) {
+      throw new Error("Empty response from provider: message.content was blank.");
+    }
+
+    return trimmed;
   }
 }
