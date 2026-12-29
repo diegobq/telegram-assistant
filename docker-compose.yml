@@ -1,0 +1,28 @@
+# ========================================
+# Telegram Assistant - Docker Compose
+# ========================================
+
+services:
+  telegram-assistant:
+    # Explicit image name so `docker compose build` and `docker build -t
+    # telegram-assistant .` produce the SAME image tag (no duplicates).
+    image: telegram-assistant:latest
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Load bot credentials from .env (copy it from .env.example first)
+    env_file:
+      - .env
+
+    environment:
+      - NODE_ENV=production
+      # Port for the health endpoint (default 8080). Railway injects its own PORT.
+      - PORT=${PORT:-8080}
+
+    # Optional: expose the health endpoint locally so you can `curl :8080/`
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+
+    restart: unless-stopped

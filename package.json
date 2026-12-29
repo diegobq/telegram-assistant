@@ -1,7 +1,7 @@
 {
   "name": "telegram-assistant",
   "version": "1.0.0",
-  "description": "AI-powered Telegram bot — Spanish↔Russian translation is the current example task",
+  "description": "AI-powered Telegram bot — Spanish↔English translation is the current example task",
   "main": "dist/index.js",
   "packageManager": "pnpm@10.27.0",
   "engines": {

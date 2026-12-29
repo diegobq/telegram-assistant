@@ -1,10 +1,10 @@
 # 🤖 Telegram Assistant
 
-An AI-powered Telegram bot. Translation (Spanish ↔ Russian) is the current example task — the bot can be pointed at any other task.
+An AI-powered Telegram bot. Translation (Spanish ↔ English) is the current example task — the bot can be pointed at any other task.
 
 ## ✨ Features
 
-- ✅ Automatic language detection (Spanish or Russian input)
+- ✅ Automatic language detection (Spanish or English input)
 - ✅ Real-time bidirectional translation via an LLM (any OpenAI-compatible provider)
 - ✅ Clean, emoji-based interface with flag indicators
 - ✅ **Provider-agnostic** — switch AI models with one env var
@@ -56,31 +56,31 @@ GUARD_RAILS="Use a neutral, professional tone. Preserve line breaks and formatti
 
 ### 3. Start the Bot
 
-```bash
-# Development — runs TypeScript directly with auto-reload:
-pnpm dev
+| Option | Command | Description |
+|--------|---------|-------------|
+| **Dev (Node)** | `pnpm dev` | Runs TypeScript directly with auto-reload |
+| **Production (Node)** | `pnpm build && pnpm start` | Compiles to `dist/` and runs the built JS |
+| **Docker** | `docker compose up --build -d` | Runs the production image locally |
 
-# Production — compile to dist/ and run the built JS:
-pnpm build && pnpm start
-```
+> For Docker and Railway deployment details, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 💡 Usage
 
-Once running, open your bot in Telegram and send messages in Spanish or Russian:
+Once running, open your bot in Telegram and send messages in Spanish or English:
 
 **Example:**
 ```
 Spanish: "Hola, ¿cómo estás?"
-→ Bot responds with Russian translation
+→ Bot responds with English translation
 
-Russian: "Привет, как дела?"
+English: "Hello, how are you?"
 → Bot responds with Spanish translation
 ```
 
 ## 🔧 How It Works
 
 1. **User sends message** → Telegram Bot receives it
-2. **Language detection** → Detects if input is Spanish or Russian
+2. **Language detection** → Detects if input is Spanish or English
 3. **AI API call** → Sends text to the provider configured in `.env` for translation
 4. **Result sent back** → Translated text returned to user with a language indicator
 
@@ -95,7 +95,7 @@ Edit `index.ts` to customize:
 - The task prompt (translate, summarize, answer questions, etc.)
 - Translation tone (more/less formal)
 - Error handling behavior
-- Commands (`/start`, `/es`, `/ru`, `/clear`)
+- Commands (`/start`, `/clear`)
 - Add more languages or providers
 
 ## ⚡ API Usage
@@ -106,7 +106,7 @@ node -e "
 const axios = require('axios');
 axios.post('https://api.deepseek.com/v1/chat/completions', {
   model: 'deepseek-chat',
-  messages: [{ role: 'user', content: 'Traduce al ruso: Hola, ¿cómo estás?' }]
+  messages: [{ role: 'user', content: 'Translate to English: Hola, ¿cómo estás?' }]
 }, { headers: { Authorization: 'Bearer your_deepseek_api_key' } })
   .then(r => console.log(r.data.choices[0].message.content));
 "

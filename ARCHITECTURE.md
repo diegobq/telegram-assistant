@@ -194,16 +194,15 @@ PROVIDER_API_KEY=your_api_key_here
 
 ### Railway (recommended)
 
-Railway detects Node.js and runs `pnpm install` → `build` (`tsc`) → `start` (`node dist/index.js`). The Node version is pinned via `devEngines.runtime`, `engines.node` and `.nvmrc`.
+Railway detects the `Dockerfile` at the repo root and builds + deploys it on each push. Configure the env vars and the health check path (`/`) in the Railway dashboard — see `DEPLOYMENT.md`. The Node version is pinned via `devEngines.runtime`, `engines.node` and `.nvmrc`.
 
 ### Docker
 
 ```dockerfile
-FROM node:26-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN pnpm install --frozen-lockfile --prod
-COPY . .
+# Multi-stage build — see /Dockerfile (and DEPLOYMENT.md) for the full version.
+# Base: node:26-slim (Debian).
+#   builder: pnpm install --frozen-lockfile && pnpm build
+#   runner:  pnpm install --frozen-lockfile --prod, then runs as non-root "node"
 CMD ["node", "dist/index.js"]
 ```
 
@@ -215,9 +214,9 @@ CMD ["node", "dist/index.js"]
 - **Integration**: test the flow with a mocked `AIClient.complete()`.
 
 ```ts
-const mockClient = { complete: async () => "Привет, как дела?" };
+const mockClient = { complete: async () => "Hello, how are you?" };
 const task = new TranslationTask(mockClient);
-expect(await task.handle("Hola, ¿cómo estás?")).toContain("Привет");
+expect(await task.handle("Hola, ¿cómo estás?")).toContain("Hello");
 ```
 
 ---

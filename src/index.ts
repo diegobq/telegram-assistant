@@ -2,6 +2,7 @@ import TelegramBot from "node-telegram-bot-api";
 import dotenv from "dotenv";
 import { AIClient } from "./AIClient";
 import { TranslationTask } from "./translation-task";
+import { startHealthServer } from "./health";
 
 dotenv.config();
 
@@ -68,6 +69,14 @@ bot.onText(/\/clear/i, async (msg: TelegramBot.Message) => {
   await bot.deleteMessage(msg.chat.id, msg.message_id);
   await bot.sendMessage(msg.chat.id, "✅ Mensaje eliminado");
 });
+
+// ========================================
+// HEALTH ENDPOINT
+// ========================================
+// See src/health.ts — binds an HTTP server to $PORT (default 8080) so hosting
+// platforms like Railway can health-check the deployment.
+
+startHealthServer();
 
 // ========================================
 // START THE BOT
