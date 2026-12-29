@@ -1,44 +1,44 @@
 # 🐳 Docker & Railway — Deployment
 
-Guía para ejecutar el Telegram Assistant en Docker (local) y desplegarlo en
+Guide to running the Telegram Assistant in Docker (locally) and deploying it to
 Railway.
 
-## Resumen rápido
+## Quick overview
 
-- **Imagen base:** `node:26-slim` (Debian).
-- **Build:** multi-stage, `pnpm install --frozen-lockfile`, usuario no-root `node`.
-- **Runtime:** el bot usa long-polling de Telegram y expone un endpoint HTTP
-  mínimo en `$PORT` (por defecto `8080`) para el health check de Railway.
+- **Base image:** `node:26-slim` (Debian).
+- **Build:** multi-stage, `pnpm install --frozen-lockfile`, non-root `node` user.
+- **Runtime:** the bot uses Telegram long-polling and exposes a minimal HTTP
+  endpoint on `$PORT` (default `8080`) for Railway's health check.
 
-## Variables de entorno
+## Environment variables
 
-| Variable | Descripción | Requerido |
+| Variable | Description | Required |
 |----------|-------------|-----------|
-| `TELEGRAM_BOT_TOKEN` | Token del bot (@BotFather) | ✅ |
-| `PROVIDER_URL` | URL OpenAI-compatible (DeepSeek, OpenAI…) | ✅ |
-| `PROVIDER_MODEL_NAME` | Nombre del modelo (p. ej. `deepseek-chat`) | ✅ |
-| `PROVIDER_API_KEY` | API key del provider | ✅ |
-| `SUPPORTED_LANGUAGES` | Idiomas separados por `\|` (p. ej. `en\|es`) | ⚠️ |
-| `GUARD_RAILS` | Instrucciones extra al prompt | ⚠️ |
-| `PORT` | Puerto del health endpoint (Railway lo inyecta) | auto |
+| `TELEGRAM_BOT_TOKEN` | Bot token (@BotFather) | ✅ |
+| `PROVIDER_URL` | OpenAI-compatible URL (DeepSeek, OpenAI…) | ✅ |
+| `PROVIDER_MODEL_NAME` | Model name (e.g. `deepseek-chat`) | ✅ |
+| `PROVIDER_API_KEY` | Provider API key | ✅ |
+| `SUPPORTED_LANGUAGES` | Languages separated by `\|` (e.g. `en\|es`) | ⚠️ |
+| `GUARD_RAILS` | Extra instructions for the prompt | ⚠️ |
+| `PORT` | Health endpoint port (injected by Railway) | auto |
 
-## 1. Local con Docker
+## 1. Local with Docker
 
 ```bash
-cp .env.example .env   # editar con tus credenciales
+cp .env.example .env   # edit with your credentials
 docker build -t telegram-assistant .
 docker run --rm --env-file .env -p 8080:8080 telegram-assistant
 ```
 
-Verificar el health endpoint:
+Verify the health endpoint:
 
 ```bash
 curl http://localhost:8080/   # => {"status":"ok"}
 ```
 
-### Con Docker Compose
+### With Docker Compose
 
-`docker-compose.yml` carga `.env` automáticamente (`env_file`) y expone el puerto:
+`docker-compose.yml` loads `.env` automatically (`env_file`) and exposes the port:
 
 ```bash
 docker compose up --build -d
@@ -46,64 +46,48 @@ docker compose logs -f
 docker compose down
 ```
 
-## 2. Deploy a Railway
+## 2. Deploy to Railway
 
-### Opción A — Deploy from Docker Registry (recomendado)
+### Deploy from Docker Registry (recommended)
 
-Flujo de https://railway.com/deploy/docker-registry:
+Workflow from https://railway.com/deploy/docker-registry:
 
-1. Construir y subir la imagen a un registry (Docker Hub, GHCR…):
+1. Build and push the image to a registry (Docker Hub, GHCR…):
 
    ```bash
    docker build -t telegram-assistant .
-   docker tag telegram-assistant <tu-usuario>/telegram-assistant:latest
-   docker push <tu-usuario>/telegram-assistant:latest
+   docker tag telegram-assistant <your-username>/telegram-assistant:latest
+   docker push <your-username>/telegram-assistant:latest
    ```
 
-2. En Railway: **New Service → Deploy from Docker Registry** e indicar la URL
-   de la imagen.
+2. In Railway: **New Service → Deploy from Docker Registry** and enter the image
+   URL.
 
-3. Agregar las variables de entorno (`TELEGRAM_BOT_TOKEN`, `PROVIDER_URL`,
+3. Add the environment variables (`TELEGRAM_BOT_TOKEN`, `PROVIDER_URL`,
    `PROVIDER_MODEL_NAME`, `PROVIDER_API_KEY`).
 
-4. En **Settings → Health Check Path** poner `/` (el bot expone ese endpoint en
-   el `PORT` que Railway inyecta automáticamente).
-
-### Opción B — Construir desde el repo (Infrastructure as Code)
-
-Si prefieres conectar el repo y que Railway construya el `Dockerfile`, usa
-`.railway/railway.ts` (reemplazo del deprecado `railway.json`):
-
-```bash
-npm i -D railway            # SDK con los tipos "railway/iac"
-railway link                # vincular al proyecto/entorno
-railway config plan         # vista previa (no cambia nada)
-railway config apply        # aplicar
-```
-
-El archivo ya declara el build (`DOCKERFILE`), el health check (`/`) y las
-variables de entorno (secretos con `preserve()`).
+4. In **Settings → Health Check Path** set `/` (the bot exposes that endpoint on
+   the `PORT` that Railway injects automatically).
 
 ## Health check
 
-El bot escucha en `$PORT` (default `8080`) y responde `200` en `/` y `/health`.
-Railway solo consulta esa ruta durante el deploy para validar la nueva versión;
-no la monitorea después.
+The bot listens on `$PORT` (default `8080`) and responds `200` on `/` and
+`/health`. Railway only checks that route during the deploy to validate the new
+version; it doesn't monitor it afterward.
 
-## Solución de problemas
+## Troubleshooting
 
-| Error | Causa / solución |
+| Error | Cause / solution |
 |-------|------------------|
 | `Cannot find module 'dist/index.js'` | Rebuild: `docker build --no-cache -t telegram-assistant .` |
-| `Missing TELEGRAM_BOT_TOKEN` | Falta `.env` o no se pasó (`--env-file .env`) |
-| Health check en rojo en Railway | Revisa `Settings → Health Check Path = /` y que el puerto coincida |
+| `Missing TELEGRAM_BOT_TOKEN` | Missing `.env` or it wasn't passed (`--env-file .env`) |
+| Health check red in Railway | Check `Settings → Health Check Path = /` and that the port matches |
 
-## Archivos del proyecto
+## Project files
 
 ```
-Dockerfile              # Build multi-stage (Debian, Node 26)
-docker-compose.yml      # Ejecución local (env_file: .env, puerto 8080)
-.dockerignore           # Excluye node_modules, dist, .env, etc.
-.railway/railway.ts     # Railway Infrastructure as Code (build + healthcheck + env)
-deploy/docker-build.sh  # Helper: valida .env y construye la imagen
+Dockerfile              # Multi-stage build (Debian, Node 26)
+docker-compose.yml      # Local run (env_file: .env, port 8080)
+.dockerignore           # Excludes node_modules, dist, .env, etc.
+deploy/docker-build.sh  # Helper: validates .env and builds the image
 ```

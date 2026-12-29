@@ -29,7 +29,7 @@ export class TranslationTask implements Task {
 
   get startMessage(): string {
     const languages = this.supportedLanguageNames.join(", ");
-    return `👋 *¡Bienvenido a tu traductor IA!*\n\n*Idiomas soportados:* ${languages}\n\n*Manda un mensaje y lo traduciré automáticamente a otro de estos idiomas.*\n\n*Nota: El bot detecta automáticamente el idioma de origen.`;
+    return `👋 *Welcome to your AI translator!*\n\n*Supported languages:* ${languages}\n\n*Send a message and I'll translate it automatically to another of these languages.*\n\n*Note: The bot automatically detects the source language.`;
   }
 
   async handle(text: string): Promise<string> {
@@ -45,9 +45,9 @@ export class TranslationTask implements Task {
       console.error("Translation error:", (error as Error).message);
 
       if ((error as Error).message.includes("429")) {
-        return "⚠️ Servicio temporalmente sobrecargado. Intenta más tarde.";
+        return "⚠️ Service temporarily overloaded. Try again later.";
       }
-      return `❌ *Error*:\n\nHubo un problema al procesar tu mensaje.`;
+      return `❌ *Error*:\n\nSomething went wrong while processing your message.`;
     }
   }
 

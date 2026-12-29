@@ -118,7 +118,7 @@ Any provider that exposes `/chat/completions` works: DeepSeek, Groq, OpenRouter,
 
 ### 4. Post-Processing (inside the task)
 
-- Wraps the translation in a neutral `🔁 *Traducción*:` header (no language flags, since the model chooses the direction).
+- Returns the model's translation as-is (no header or language flags, since the model chooses the direction).
 - Returns a friendly fallback on error or rate limit (429).
 
 ---
@@ -148,7 +148,7 @@ Done by the model (via the prompt instruction), not by regex. More robust than t
 
 ### Feature 3: Error Handling & Fallbacks
 
-- `429` → "⚠️ Servicio temporalmente sobrecargado".
+- `429` → "⚠️ Service temporarily overloaded. Try again later.".
 - Other errors → generic user-friendly message.
 
 ---
